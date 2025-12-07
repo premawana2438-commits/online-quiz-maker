@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Maker</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      width: 100%;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    .app-wrapper {
+      width: 100%;
+      min-height: 100%;
+      padding: 2rem 1rem;
+    }
+    
+    .main-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 3rem;
+    }
+    
+    .header h1 {
+      font-size: 3rem;
+      margin: 0 0 1rem 0;
+      font-weight: 800;
+    }
+    
+    .header p {
+      font-size: 1.25rem;
+      opacity: 0.95;
+      margin: 0;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      margin-bottom: 2rem;
+    }
+    
+    .home-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    
+    .action-btn {
+      padding: 2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-align: center;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+    }
+    
+    .action-btn:active {
+      transform: translateY(-2px);
+    }
+    
+    .action-btn.secondary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .action-btn.secondary:hover {
+      box-shadow: 0 12px 24px rgba(245, 87, 108, 0.4);
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #333;
+      font-size: 1rem;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.875rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    
+    .question-block {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      border: 2px solid #e0e0e0;
+    }
+    
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .question-number {
+      font-weight: 700;
+      color: #667eea;
+      font-size: 1.125rem;
+    }
+    
+    .remove-question-btn {
+      background: #f5576c;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    
+    .remove-question-btn:hover {
+      background: #e04556;
+    }
+    
+    .options-grid {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    
+    .option-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    
+    .correct-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+    
+    .correct-label input[type="radio"] {
+      width: auto;
+      cursor: pointer;
+    }
+    
+    .btn {
+      padding: 0.875rem 1.75rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+    
+    .btn-secondary {
+      background: #e0e0e0;
+      color: #333;
+    }
+    
+    .btn-secondary:hover {
+      background: #d0d0d0;
+    }
+    
+    .btn-success {
+      background: #48bb78;
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #38a169;
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    .quiz-list {
+      display: grid;
+      gap: 1rem;
+    }
+    
+    .quiz-item {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 2px solid #e0e0e0;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    
+    .quiz-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      border-color: #667eea;
+    }
+    
+    .quiz-item h3 {
+      margin: 0 0 0.5rem 0;
+      color: #333;
+      font-size: 1.5rem;
+    }
+    
+    .quiz-item p {
+      margin: 0 0 1rem 0;
+      color: #666;
+      font-size: 1rem;
+    }
+    
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: #999;
+    }
+    
+    .quiz-question {
+      margin-bottom: 2rem;
+    }
+    
+    .quiz-question h3 {
+      color: #333;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+    
+    .quiz-options {
+      display: grid;
+      gap: 1rem;
+    }
+    
+    .quiz-option {
+      padding: 1rem 1.25rem;
+      background: #f8f9fa;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+    
+    .quiz-option:hover {
+      background: #e9ecef;
+      border-color: #667eea;
+    }
+    
+    .quiz-option.selected {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+    
+    .quiz-option.correct {
+      background: #48bb78;
+      color: white;
+      border-color: #48bb78;
+    }
+    
+    .quiz-option.incorrect {
+      background: #f5576c;
+      color: white;
+      border-color: #f5576c;
+    }
+    
+    .progress-bar {
+      background: #e0e0e0;
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    
+    .results-summary {
+      text-align: center;
+      padding: 2rem 0;
+    }
+    
+    .results-summary h2 {
+      font-size: 2.5rem;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+    
+    .score-display {
+      font-size: 4rem;
+      font-weight: 800;
+      color: #667eea;
+      margin: 1rem 0;
+    }
+    
+    .results-detail {
+      margin-top: 2rem;
+      text-align: left;
+    }
+    
+    .result-question {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      border-left: 4px solid #e0e0e0;
+    }
+    
+    .result-question.correct {
+      border-left-color: #48bb78;
+    }
+    
+    .result-question.incorrect {
+      border-left-color: #f5576c;
+    }
+    
+    .result-question h4 {
+      margin: 0 0 1rem 0;
+      color: #333;
+      font-size: 1.125rem;
+    }
+    
+    .result-answer {
+      margin: 0.5rem 0;
+      font-size: 0.975rem;
+    }
+    
+    .result-answer.user {
+      color: #666;
+    }
+    
+    .result-answer.correct-answer {
+      color: #48bb78;
+      font-weight: 600;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #666;
+    }
+    
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #333;
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+    
+    .toast.success {
+      background: #48bb78;
+    }
+    
+    .toast.error {
+      background: #f5576c;
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .header p {
+        font-size: 1rem;
+      }
+      
+      .home-actions {
+        grid-template-columns: 1fr;
+      }
+      
+      .card {
+        padding: 1.5rem;
+      }
+      
+      .button-group {
+        flex-direction: column;
+      }
+      
+      .score-display {
+        font-size: 3rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <div class="main-container">
+    <header class="header">
+     <h1 id="platform-title">Quiz Maker</h1>
+     <p id="welcome-message">Create engaging quizzes and challenge yourself!</p>
+    </header>
+    <main id="app-content"></main>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      platform_title: "Quiz Maker",
+      welcome_message: "Create engaging quizzes and challenge yourself!",
+      create_button_text: "Create a Quiz",
+      browse_button_text: "Browse Quizzes",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#f5576c",
+      font_family: "Inter",
+      font_size: 16
+    };
+    
+    let allQuizzes = [];
+    let currentView = 'home';
+    let currentQuiz = null;
+    let currentQuestionIndex = 0;
+    let userAnswers = [];
+    let quizInProgress = false;
+    
+    const dataHandler = {
+      onDataChanged(data) {
+        allQuizzes = data;
+        if (currentView === 'browse') {
+          renderBrowseQuizzes();
+        }
+      }
+    };
+    
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.body.style.fontSize = `${baseSize}px`;
+      document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, ${config.primary_action_color || defaultConfig.primary_action_color} 100%)`;
+      
+      const platformTitle = document.getElementById('platform-title');
+      if (platformTitle) {
+        platformTitle.textContent = config.platform_title || defaultConfig.platform_title;
+        platformTitle.style.fontSize = `${baseSize * 2}px`;
+      }
+      
+      const welcomeMessage = document.getElementById('welcome-message');
+      if (welcomeMessage) {
+        welcomeMessage.textContent = config.welcome_message || defaultConfig.welcome_message;
+        welcomeMessage.style.fontSize = `${baseSize * 1.25}px`;
+      }
+      
+      const cards = document.querySelectorAll('.card');
+      cards.forEach(card => {
+        card.style.background = config.surface_color || defaultConfig.surface_color;
+        card.style.color = config.text_color || defaultConfig.text_color;
+      });
+      
+      const actionBtns = document.querySelectorAll('.action-btn');
+      actionBtns.forEach((btn, index) => {
+        btn.style.fontSize = `${baseSize * 1.25}px`;
+        if (index === 0) {
+          btn.style.background = `linear-gradient(135deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, ${config.background_color || defaultConfig.background_color} 100%)`;
+        } else {
+          btn.style.background = `linear-gradient(135deg, ${config.secondary_action_color || defaultConfig.secondary_action_color} 0%, #f093fb 100%)`;
+        }
+      });
+      
+      const primaryBtns = document.querySelectorAll('.btn-primary');
+      primaryBtns.forEach(btn => {
+        btn.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+        btn.style.fontSize = `${baseSize}px`;
+      });
+      
+      const secondaryBtns = document.querySelectorAll('.btn-secondary, .btn-success');
+      secondaryBtns.forEach(btn => {
+        btn.style.fontSize = `${baseSize}px`;
+      });
+      
+      const labels = document.querySelectorAll('.form-group label, .correct-label');
+      labels.forEach(label => {
+        label.style.color = config.text_color || defaultConfig.text_color;
+        label.style.fontSize = `${baseSize}px`;
+      });
+      
+      const headings = document.querySelectorAll('h2, h3, h4');
+      headings.forEach(heading => {
+        heading.style.color = config.text_color || defaultConfig.text_color;
+        if (heading.tagName === 'H2') {
+          heading.style.fontSize = `${baseSize * 1.5}px`;
+        } else if (heading.tagName === 'H3') {
+          heading.style.fontSize = `${baseSize * 1.25}px`;
+        } else {
+          heading.style.fontSize = `${baseSize * 1.125}px`;
+        }
+      });
+    }
+    
+    async function initApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        showToast('Failed to initialize app', 'error');
+        return;
+      }
+      
+      await window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                window.elementSdk.config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                window.elementSdk.config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                window.elementSdk.config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                window.elementSdk.config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                window.elementSdk.config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => window.elementSdk.config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              window.elementSdk.config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => window.elementSdk.config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              window.elementSdk.config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["platform_title", config.platform_title || defaultConfig.platform_title],
+          ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+          ["create_button_text", config.create_button_text || defaultConfig.create_button_text],
+          ["browse_button_text", config.browse_button_text || defaultConfig.browse_button_text]
+        ])
+      });
+      
+      renderHome();
+    }
+    
+    function renderHome() {
+      currentView = 'home';
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      const content = document.getElementById('app-content');
+      content.innerHTML = `
+        <div class="card">
+          <div class="home-actions">
+            <button class="action-btn" onclick="renderCreateQuiz()">
+              📝 ${config.create_button_text || defaultConfig.create_button_text}
+            </button>
+            <button class="action-btn secondary" onclick="renderBrowseQuizzes()">
+              📚 ${config.browse_button_text || defaultConfig.browse_button_text}
+            </button>
+          </div>
+        </div>
+      `;
+      onConfigChange(config);
+    }
+    
+    function renderCreateQuiz() {
+      currentView = 'create';
+      const content = document.getElementById('app-content');
+      content.innerHTML = `
+        <div class="card">
+          <h2>Create a New Quiz</h2>
+          <form id="quiz-form" onsubmit="handleCreateQuiz(event)">
+            <div class="form-group">
+              <label for="quiz-title">Quiz Title</label>
+              <input type="text" id="quiz-title" required placeholder="Enter quiz title">
+            </div>
+            
+            <div class="form-group">
+              <label for="quiz-description">Description</label>
+              <textarea id="quiz-description" placeholder="Brief description of your quiz"></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="creator-name">Your Name</label>
+              <input type="text" id="creator-name" required placeholder="Enter your name">
+            </div>
+            
+            <div id="questions-container"></div>
+            
+            <button type="button" class="btn btn-secondary" onclick="addQuestion()">
+              ➕ Add Question
+            </button>
+            
+            <div class="button-group">
+              <button type="submit" class="btn btn-primary" id="submit-quiz-btn">Create Quiz</button>
+              <button type="button" class="btn btn-secondary" onclick="renderHome()">Cancel</button>
+            </div>
+          </form>
+        </div>
+      `;
+      addQuestion();
+      onConfigChange(window.elementSdk ? window.elementSdk.config : defaultConfig);
+    }
+    
+    let questionCount = 0;
+    
+    function addQuestion() {
+      if (allQuizzes.length >= 999) {
+        showToast('Maximum limit of 999 quizzes reached', 'error');
+        return;
+      }
+      
+      questionCount++;
+      const container = document.getElementById('questions-container');
+      const questionDiv = document.createElement('div');
+      questionDiv.className = 'question-block';
+      questionDiv.dataset.questionId = questionCount;
+      
+      questionDiv.innerHTML = `
+        <div class="question-header">
+          <span class="question-number">Question ${questionCount}</span>
+          <button type="button" class="remove-question-btn" onclick="removeQuestion(${questionCount})">Remove</button>
+        </div>
+        
+        <div class="form-group">
+          <label for="question-text-${questionCount}">Question Text</label>
+          <input type="text" id="question-text-${questionCount}" required placeholder="Enter your question">
+        </div>
+        
+        <div class="options-grid">
+          ${[1, 2, 3, 4].map(i => `
+            <div class="option-row">
+              <input type="text" id="option-${questionCount}-${i}" required placeholder="Option ${i}">
+              <label class="correct-label">
+                <input type="radio" name="correct-${questionCount}" value="${i}" ${i === 1 ? 'checked' : ''} required>
+                Correct
+              </label>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      
+      container.appendChild(questionDiv);
+    }
+    
+    function removeQuestion(id) {
+      const questionBlock = document.querySelector(`[data-question-id="${id}"]`);
+      if (questionBlock) {
+        questionBlock.remove();
+        renumberQuestions();
+      }
+    }
+    
+    function renumberQuestions() {
+      const questions = document.querySelectorAll('.question-block');
+      questions.forEach((q, index) => {
+        const number = q.querySelector('.question-number');
+        if (number) {
+          number.textContent = `Question ${index + 1}`;
+        }
+      });
+    }
+    
+    async function handleCreateQuiz(event) {
+      event.preventDefault();
+      
+      if (allQuizzes.length >= 999) {
+        showToast('Maximum limit of 999 quizzes reached. Please delete some quizzes first.', 'error');
+        return;
+      }
+      
+      const submitBtn = document.getElementById('submit-quiz-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating...';
+      
+      const title = document.getElementById('quiz-title').value;
+      const description = document.getElementById('quiz-description').value;
+      const creatorName = document.getElementById('creator-name').value;
+      
+      const questions = [];
+      const questionBlocks = document.querySelectorAll('.question-block');
+      
+      questionBlocks.forEach((block, index) => {
+        const questionId = block.dataset.questionId;
+        const questionText = document.getElementById(`question-text-${questionId}`).value;
+        const options = [];
+        
+        for (let i = 1; i <= 4; i++) {
+          options.push(document.getElementById(`option-${questionId}-${i}`).value);
+        }
+        
+        const correctRadio = document.querySelector(`input[name="correct-${questionId}"]:checked`);
+        const correctAnswer = parseInt(correctRadio.value) - 1;
+        
+        questions.push({
+          text: questionText,
+          options: options,
+          correctAnswer: correctAnswer
+        });
+      });
+      
+      const quizData = {
+        id: Date.now().toString(),
+        title: title,
+        description: description,
+        questions: JSON.stringify(questions),
+        createdAt: new Date().toISOString(),
+        createdBy: creatorName
+      };
+      
+      const result = await window.dataSdk.create(quizData);
+      
+      if (result.isOk) {
+        showToast('Quiz created successfully!', 'success');
+        questionCount = 0;
+        renderHome();
+      } else {
+        showToast('Failed to create quiz. Please try again.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Quiz';
+      }
+    }
+    
+    function renderBrowseQuizzes() {
+      currentView = 'browse';
+      const content = document.getElementById('app-content');
+      
+      if (allQuizzes.length === 0) {
+        content.innerHTML = `
+          <div class="card">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <h3>No Quizzes Yet</h3>
+              <p>Create your first quiz to get started!</p>
+              <button class="btn btn-primary" onclick="renderCreateQuiz()" style="margin-top: 1rem;">
+                Create a Quiz
+              </button>
+            </div>
+            <div class="button-group">
+              <button class="btn btn-secondary" onclick="renderHome()">Back to Home</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const quizList = allQuizzes.map(quiz => {
+          const questions = JSON.parse(quiz.questions);
+          const date = new Date(quiz.createdAt);
+          return `
+            <div class="quiz-item" onclick="startQuiz('${quiz.id}')">
+              <h3>${quiz.title}</h3>
+              <p>${quiz.description || 'No description provided'}</p>
+              <div class="quiz-meta">
+                <span>📝 ${questions.length} questions</span>
+                <span>👤 By ${quiz.createdBy}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        
+        content.innerHTML = `
+          <div class="card">
+            <h2>Available Quizzes</h2>
+            <div class="quiz-list">
+              ${quizList}
+            </div>
+            <div class="button-group">
+              <button class="btn btn-secondary" onclick="renderHome()">Back to Home</button>
+            </div>
+          </div>
+        `;
+      }
+      onConfigChange(window.elementSdk ? window.elementSdk.config : defaultConfig);
+    }
+    
+    function startQuiz(quizId) {
+      currentView = 'taking';
+      currentQuiz = allQuizzes.find(q => q.id === quizId);
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      quizInProgress = true;
+      
+      renderQuizQuestion();
+    }
+    
+    function renderQuizQuestion() {
+      const questions = JSON.parse(currentQuiz.questions);
+      const question = questions[currentQuestionIndex];
+      const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+      
+      const content = document.getElementById('app-content');
+      content.innerHTML = `
+        <div class="card">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${progress}%"></div>
+          </div>
+          
+          <p style="color: #999; margin-bottom: 2rem;">Question ${currentQuestionIndex + 1} of ${questions.length}</p>
+          
+          <div class="quiz-question">
+            <h3>${question.text}</h3>
+            <div class="quiz-options">
+              ${question.options.map((option, index) => `
+                <div class="quiz-option" onclick="selectAnswer(${index})">
+                  ${option}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div class="button-group">
+            <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>
+              ${currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'Finish Quiz'}
+            </button>
+            <button class="btn btn-secondary" onclick="confirmQuitQuiz()">Quit Quiz</button>
+          </div>
+        </div>
+      `;
+      onConfigChange(window.elementSdk ? window.elementSdk.config : defaultConfig);
+    }
+    
+    function selectAnswer(index) {
+      const options = document.querySelectorAll('.quiz-option');
+      options.forEach(opt => opt.classList.remove('selected'));
+      options[index].classList.add('selected');
+      
+      userAnswers[currentQuestionIndex] = index;
+      document.getElementById('next-btn').disabled = false;
+    }
+    
+    function nextQuestion() {
+      const questions = JSON.parse(currentQuiz.questions);
+      
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        renderQuizQuestion();
+      } else {
+        quizInProgress = false;
+        renderQuizResults();
+      }
+    }
+    
+    function confirmQuitQuiz() {
+      const content = document.getElementById('app-content');
+      const originalContent = content.innerHTML;
+      
+      content.innerHTML = `
+        <div class="card">
+          <h2>Quit Quiz?</h2>
+          <p style="margin: 2rem 0;">Your progress will be lost. Are you sure you want to quit?</p>
+          <div class="button-group">
+            <button class="btn btn-primary" onclick="quitQuiz()">Yes, Quit</button>
+            <button class="btn btn-secondary" onclick="renderQuizQuestion()">No, Continue</button>
+          </div>
+        </div>
+      `;
+    }
+    
+    function quitQuiz() {
+      quizInProgress = false;
+      currentQuiz = null;
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      renderBrowseQuizzes();
+    }
+    
+    function renderQuizResults() {
+      const questions = JSON.parse(currentQuiz.questions);
+      let correctCount = 0;
+      
+      questions.forEach((q, index) => {
+        if (userAnswers[index] === q.correctAnswer) {
+          correctCount++;
+        }
+      });
+      
+      const percentage = Math.round((correctCount / questions.length) * 100);
+      
+      const resultsDetail = questions.map((q, index) => {
+        const isCorrect = userAnswers[index] === q.correctAnswer;
+        return `
+          <div class="result-question ${isCorrect ? 'correct' : 'incorrect'}">
+            <h4>Question ${index + 1}: ${q.text}</h4>
+            <p class="result-answer user">Your answer: ${q.options[userAnswers[index]]}</p>
+            ${!isCorrect ? `<p class="result-answer correct-answer">Correct answer: ${q.options[q.correctAnswer]}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+      
+      const content = document.getElementById('app-content');
+      content.innerHTML = `
+        <div class="card">
+          <div class="results-summary">
+            <h2>Quiz Complete! 🎉</h2>
+            <div class="score-display">${percentage}%</div>
+            <p style="font-size: 1.25rem; color: #666;">
+              You got ${correctCount} out of ${questions.length} questions correct
+            </p>
+          </div>
+          
+          <div class="results-detail">
+            <h3 style="margin-bottom: 1.5rem;">Detailed Results</h3>
+            ${resultsDetail}
+          </div>
+          
+          <div class="button-group">
+            <button class="btn btn-primary" onclick="startQuiz('${currentQuiz.id}')">Retake Quiz</button>
+            <button class="btn btn-secondary" onclick="renderBrowseQuizzes()">Browse Quizzes</button>
+            <button class="btn btn-secondary" onclick="renderHome()">Home</button>
+          </div>
+        </div>
+      `;
+      onConfigChange(window.elementSdk ? window.elementSdk.config : defaultConfig);
+    }
+    
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+    
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9aa2e104907ea834',t:'MTc2NTA5ODUxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
